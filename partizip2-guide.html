@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partizip II – Interactive Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Code+Pro:wght@400;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f14;
+    --surface: #16161e;
+    --card: #1e1e2a;
+    --border: #2a2a3a;
+    --accent: #f0c060;
+    --accent2: #60b8f0;
+    --green: #60e0a0;
+    --red: #f07080;
+    --text: #e8e8f0;
+    --muted: #8888aa;
+    --haben: #f0c060;
+    --sein: #60b8f0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,15,20,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; gap: 0; overflow-x: auto;
+  }
+  nav button {
+    background: none; border: none; color: var(--muted);
+    font-family: 'Lato', sans-serif; font-size: 0.85rem; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 1rem 1.4rem; cursor: pointer; white-space: nowrap;
+    border-bottom: 3px solid transparent; transition: all 0.2s;
+  }
+  nav button:hover { color: var(--text); }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* SECTIONS */
+  section { display: none; padding: 2rem; max-width: 860px; margin: 0 auto; }
+  section.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem; font-weight: 900;
+    color: var(--accent);
+    line-height: 1.1; margin-bottom: 0.4rem;
+  }
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; color: var(--accent);
+    margin: 2rem 0 1rem;
+  }
+  h3 { font-size: 1rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 1.4rem 0 0.6rem; }
+  p { line-height: 1.7; color: #c8c8e0; margin-bottom: 0.8rem; }
+
+  /* HERO */
+  .hero-sub { color: var(--muted); font-size: 1rem; margin-bottom: 2rem; }
+  .badge-row { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  .badge {
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.35rem 0.8rem; border-radius: 4px;
+  }
+  .badge.haben { background: rgba(240,192,96,0.15); color: var(--haben); border: 1px solid rgba(240,192,96,0.3); }
+  .badge.sein { background: rgba(96,184,240,0.15); color: var(--sein); border: 1px solid rgba(96,184,240,0.3); }
+
+  /* RULE CARDS */
+  .rule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+  @media(max-width:600px){ .rule-grid { grid-template-columns: 1fr; } }
+  .rule-card {
+    background: var(--card); border-radius: 10px; padding: 1.2rem;
+    border: 1px solid var(--border);
+  }
+  .rule-card .rule-title {
+    font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin-bottom: 0.6rem;
+  }
+  .rule-card .formula {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 1rem; color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+  .rule-card .examples { font-size: 0.88rem; color: #a8a8c8; }
+  .rule-card .examples span { color: var(--accent); font-weight: 700; }
+
+  .tip-box {
+    background: rgba(96,224,160,0.08); border: 1px solid rgba(96,224,160,0.25);
+    border-radius: 10px; padding: 1rem 1.2rem; margin: 1rem 0;
+  }
+  .tip-box .tip-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); margin-bottom: 0.4rem; }
+  .tip-box p { color: #b0e8c8; margin: 0; font-size: 0.92rem; }
+
+  /* VERB TABLE */
+  .search-bar {
+    display: flex; gap: 0.6rem; margin-bottom: 1rem;
+  }
+  .search-bar input {
+    flex: 1; background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.6rem 1rem;
+    color: var(--text); font-family: 'Lato', sans-serif; font-size: 0.92rem;
+    outline: none;
+  }
+  .search-bar input:focus { border-color: var(--accent); }
+  .filter-btn {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--muted); padding: 0.5rem 0.9rem; cursor: pointer; font-size: 0.82rem; font-weight: 700;
+    transition: all 0.15s;
+  }
+  .filter-btn.on.haben { background: rgba(240,192,96,0.15); color: var(--haben); border-color: var(--haben); }
+  .filter-btn.on.sein { background: rgba(96,184,240,0.15); color: var(--sein); border-color: var(--sein); }
+
+  .verb-table { width: 100%; border-collapse: collapse; }
+  .verb-table th {
+    text-align: left; padding: 0.6rem 0.8rem;
+    font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+    color: var(--muted); border-bottom: 1px solid var(--border);
+  }
+  .verb-table td {
+    padding: 0.55rem 0.8rem; border-bottom: 1px solid rgba(42,42,58,0.5);
+    font-size: 0.9rem;
+  }
+  .verb-table tr:hover td { background: rgba(255,255,255,0.025); }
+  .num { color: var(--muted); font-size: 0.8rem; width: 36px; }
+  .infinitive { font-weight: 700; }
+  .partizip { font-family: 'Source Code Pro', monospace; color: var(--accent); font-size: 0.88rem; }
+  .aux-haben { color: var(--haben); font-size: 0.78rem; font-weight: 700; }
+  .aux-sein { color: var(--sein); font-size: 0.78rem; font-weight: 700; }
+  .hidden-row { display: none; }
+
+  /* EXAMPLES */
+  .pronoun-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .ptab {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.4rem 0.9rem;
+    cursor: pointer; font-size: 0.82rem; font-weight: 700;
+    color: var(--muted); transition: all 0.15s;
+  }
+  .ptab.active { background: rgba(240,192,96,0.15); color: var(--accent); border-color: var(--accent); }
+
+  .ex-group { display: none; }
+  .ex-group.active { display: block; animation: fadeIn 0.2s; }
+
+  .ex-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.2rem 1.4rem; margin-bottom: 1rem;
+  }
+  .ex-card .verb-tag {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin-bottom: 0.5rem;
+  }
+  .ex-sentence {
+    font-size: 1.05rem; line-height: 1.7; margin-bottom: 0.3rem;
+  }
+  .ex-sentence .pii { color: var(--accent); font-weight: 700; }
+  .ex-sentence .aux { color: var(--accent2); font-weight: 700; }
+  .ex-translation { font-size: 0.85rem; color: var(--muted); font-style: italic; }
+
+  /* QUIZ */
+  .quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  .quiz-progress { font-size: 0.85rem; color: var(--muted); }
+  .score-pill {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 0.3rem 0.9rem;
+    font-size: 0.85rem; font-weight: 700;
+  }
+  .quiz-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 2rem; margin-bottom: 1rem;
+    text-align: center;
+  }
+  .quiz-question { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.8rem; }
+  .quiz-verb {
+    font-family: 'Playfair Display', serif; font-size: 2.2rem;
+    color: var(--text); margin-bottom: 0.4rem;
+  }
+  .quiz-hint { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.5rem; }
+  .quiz-input {
+    width: 100%; max-width: 320px;
+    background: var(--surface); border: 2px solid var(--border);
+    border-radius: 8px; padding: 0.7rem 1rem;
+    color: var(--text); font-family: 'Source Code Pro', monospace; font-size: 1rem;
+    text-align: center; outline: none; transition: border-color 0.2s;
+  }
+  .quiz-input:focus { border-color: var(--accent); }
+  .quiz-input.correct { border-color: var(--green); background: rgba(96,224,160,0.08); }
+  .quiz-input.wrong { border-color: var(--red); background: rgba(240,112,128,0.08); }
+  .quiz-buttons { display: flex; gap: 0.8rem; justify-content: center; margin-top: 1.2rem; flex-wrap: wrap; }
+  .btn {
+    border: none; border-radius: 8px; padding: 0.65rem 1.4rem;
+    font-family: 'Lato', sans-serif; font-weight: 700; font-size: 0.88rem;
+    cursor: pointer; transition: all 0.15s; letter-spacing: 0.04em;
+  }
+  .btn-primary { background: var(--accent); color: #0f0f14; }
+  .btn-primary:hover { background: #f8d080; }
+  .btn-secondary { background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+  .btn-secondary:hover { color: var(--text); border-color: var(--text); }
+  .quiz-feedback {
+    margin-top: 1rem; padding: 0.8rem 1.2rem;
+    border-radius: 8px; font-size: 0.92rem;
+    display: none;
+  }
+  .quiz-feedback.correct { background: rgba(96,224,160,0.12); color: var(--green); border: 1px solid rgba(96,224,160,0.3); }
+  .quiz-feedback.wrong { background: rgba(240,112,128,0.1); color: var(--red); border: 1px solid rgba(240,112,128,0.3); }
+  .results-box { text-align: center; padding: 2rem; }
+  .results-score { font-family: 'Playfair Display', serif; font-size: 4rem; color: var(--accent); }
+  .results-label { color: var(--muted); margin-bottom: 1.5rem; }
+
+  /* MEMORY TRICKS */
+  .mem-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.2rem 1.4rem; margin-bottom: 1rem;
+  }
+  .mem-card h4 { color: var(--accent); font-size: 1rem; margin-bottom: 0.5rem; }
+  .mem-card p { margin: 0; font-size: 0.9rem; color: #c0c0d8; }
+  .mem-card .code { font-family: 'Source Code Pro', monospace; color: var(--accent2); }
+
+  .progress-bar-wrap { background: var(--surface); border-radius: 4px; height: 4px; margin: 1.5rem 0; }
+  .progress-bar-fill { height: 4px; border-radius: 4px; background: var(--accent); transition: width 0.4s; }
+</style>
+</head>
+<body>
+
+<nav>
+  <button class="active" onclick="showTab('guide')">📖 Guide</button>
+  <button onclick="showTab('verbs')">📋 Verb List</button>
+  <button onclick="showTab('examples')">💬 Examples</button>
+  <button onclick="showTab('quiz')">🎯 Quiz</button>
+  <button onclick="showTab('tips')">🧠 Memory Tips</button>
+</nav>
+
+<!-- ======================== GUIDE ======================== -->
+<section id="guide" class="active">
+  <h1>Partizip II</h1>
+  <p class="hero-sub">A structured guide to mastering the 52 most important past participles · <em>Ein strukturierter Leitfaden</em></p>
+
+  <div class="badge-row">
+    <span class="badge haben">haben → completed action/state</span>
+    <span class="badge sein">sein → movement / change of state</span>
+  </div>
+
+  <h2>How it Works / Wie es funktioniert</h2>
+  <p>The <strong>Partizip II</strong> is used to form the <strong>Perfekt</strong> (conversational past tense). You need two things: a helper verb (<strong style="color:var(--haben)">haben</strong> or <strong style="color:var(--sein)">sein</strong>) + the Partizip II.</p>
+  <p>Das <strong>Partizip II</strong> bildet das <strong>Perfekt</strong>. Du brauchst: <strong style="color:var(--haben)">haben</strong> oder <strong style="color:var(--sein)">sein</strong> + Partizip II.</p>
+
+  <div style="font-family:'Source Code Pro',monospace; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1.2rem; margin:1rem 0; font-size:0.95rem; line-height:2;">
+    <span style="color:var(--muted)">Subject + </span><span style="color:var(--haben)">haben/sein</span><span style="color:var(--muted)"> (conjugated) + ... + </span><span style="color:var(--accent)">Partizip II</span><span style="color:var(--muted)"> (END)</span><br>
+    Ich <span style="color:var(--haben)">habe</span> die Aufgabe <span style="color:var(--accent)">gemacht</span>.<br>
+    Ich <span style="color:var(--sein)">bin</span> nach Hause <span style="color:var(--accent)">gegangen</span>.
+  </div>
+
+  <h2>The 5 Formation Patterns</h2>
+  <p>Five patterns · <em>Fünf Muster</em></p>
+
+  <div class="rule-grid">
+    <div class="rule-card">
+      <div class="rule-title">① Regular Weak · Regelmäßig</div>
+      <div class="formula">ge- + stem + -(e)t</div>
+      <div class="examples">machen → <span>gemacht</span><br>kaufen → <span>gekauft</span><br>arbeiten → <span>gearbeitet</span></div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">② Strong / Irregular · Unregelmäßig</div>
+      <div class="formula">ge- + changed stem + -en</div>
+      <div class="examples">essen → <span>gegessen</span><br>trinken → <span>getrunken</span><br>schreiben → <span>geschrieben</span></div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">③ Separable Prefix · Trennbar</div>
+      <div class="formula">prefix + ge- + stem</div>
+      <div class="examples">aufstehen → <span>aufgestanden</span><br>einschlafen → <span>eingeschlafen</span><br>anrufen → <span>angerufen</span></div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">④ Inseparable Prefix · Untrennbar</div>
+      <div class="formula">NO ge- prefix!</div>
+      <div class="examples">be-, er-, ver-, emp-, ent-...<br>besuchen → <span>besucht</span><br>verkaufen → <span>verkauft</span><br>empfehlen → <span>empfohlen</span></div>
+    </div>
+    <div class="rule-card" style="grid-column:1/-1">
+      <div class="rule-title">⑤ -ieren Verbs · Fremdwörter</div>
+      <div class="formula">stem + -iert (NO ge-!)</div>
+      <div class="examples">studieren → <span>studiert</span> &nbsp; fotografieren → <span>fotografiert</span> &nbsp; informieren → <span>informiert</span></div>
+    </div>
+  </div>
+
+  <h2>haben vs. sein — The Decision</h2>
+  <div class="tip-box">
+    <div class="tip-label">🔑 Golden Rule / Die goldene Regel</div>
+    <p>Use <strong style="color:var(--sein)">sein</strong> for verbs of <strong>physical movement from A→B</strong> (gehen, fahren, fliegen, laufen, wandern...) and <strong>change of state</strong> (aufstehen, einschlafen, bleiben, werden). Everything else → <strong style="color:var(--haben)">haben</strong>.</p>
+    <p style="margin-top:0.5rem">Benutze <strong style="color:var(--sein)">sein</strong> für Bewegung von A nach B und Zustandsveränderung. Alles andere → <strong style="color:var(--haben)">haben</strong>.</p>
+  </div>
+
+  <div class="rule-grid">
+    <div class="rule-card">
+      <div class="rule-title" style="color:var(--haben)">haben — 38 verbs here</div>
+      <div class="examples" style="font-size:0.85rem">machen, essen, trinken, sehen, schrefen, lernen, sprechen, kochen, kaufen, anrufen, einkaufen, bestellen, besuchen, empfehlen, erfinden, …</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title" style="color:var(--sein)">sein — 14 verbs here</div>
+      <div class="examples" style="font-size:0.85rem">gehen, kommen, fahren, laufen, fliegen, wandern, aufstehen, einschlafen, bleiben, einsteigen, aussteigen, umsteigen, ankommen (kommen)</div>
+    </div>
+  </div>
+
+  <h2>Conjugation of Haben & Sein</h2>
+  <div class="rule-grid">
+    <div class="rule-card">
+      <div class="rule-title" style="color:var(--haben)">haben</div>
+      <div class="examples" style="line-height:1.9; font-family:'Source Code Pro', monospace; font-size:0.85rem">
+        ich <span>habe</span> &nbsp; du <span>hast</span><br>
+        er/sie/es <span>hat</span><br>
+        wir <span>haben</span> &nbsp; ihr <span>habt</span><br>
+        Sie/sie <span>haben</span>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title" style="color:var(--sein)">sein</div>
+      <div class="examples" style="line-height:1.9; font-family:'Source Code Pro', monospace; font-size:0.85rem">
+        ich <span>bin</span> &nbsp; du <span>bist</span><br>
+        er/sie/es <span>ist</span><br>
+        wir <span>sind</span> &nbsp; ihr <span>seid</span><br>
+        Sie/sie <span>sind</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== VERB LIST ======================== -->
+<section id="verbs">
+  <h1>Verb List</h1>
+  <p style="margin-bottom:1rem">All 52 verbs with Partizip II · <em>Alle 52 Verben</em></p>
+  <div class="search-bar">
+    <input type="text" id="verbSearch" placeholder="Search infinitive or Partizip II…" oninput="filterVerbs()">
+    <button class="filter-btn haben" id="filterHaben" onclick="toggleFilter('haben')">haben</button>
+    <button class="filter-btn sein" id="filterSein" onclick="toggleFilter('sein')">sein</button>
+  </div>
+  <table class="verb-table">
+    <thead>
+      <tr><th>#</th><th>Infinitiv</th><th>Partizip II</th><th>Aux</th><th>Pattern</th></tr>
+    </thead>
+    <tbody id="verbTableBody"></tbody>
+  </table>
+</section>
+
+<!-- ======================== EXAMPLES ======================== -->
+<section id="examples">
+  <h1>Example Sentences</h1>
+  <p style="margin-bottom:1.2rem">Real sentences for each pronoun · <em>Echte Sätze für jedes Pronomen</em></p>
+  <div class="pronoun-tabs" id="pronounTabs"></div>
+  <div id="exGroups"></div>
+</section>
+
+<!-- ======================== QUIZ ======================== -->
+<section id="quiz">
+  <h1>Quiz</h1>
+  <p style="margin-bottom:1.5rem">Type the Partizip II · <em>Schreib das Partizip II</em></p>
+  <div class="quiz-meta">
+    <span class="quiz-progress" id="quizProgress">Question 1 of 52</span>
+    <span class="score-pill" id="scoreDisplay">✓ 0 &nbsp; ✗ 0</span>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="quizBar" style="width:0%"></div></div>
+  <div id="quizArea"></div>
+</section>
+
+<!-- ======================== MEMORY TIPS ======================== -->
+<section id="tips">
+  <h1>Memory Tips</h1>
+  <p style="margin-bottom:1.5rem">Mnemonics & strategies to lock in the forms · <em>Gedächtnishilfen & Strategien</em></p>
+
+  <h2>The 5 Patterns as a Checklist</h2>
+  <div class="mem-card">
+    <h4>Ask yourself these questions in order:</h4>
+    <p>
+      1. Does it end in <span class="code">-ieren</span>? → Add <span class="code">-t</span>, no ge- &nbsp;(<em>studiert</em>)<br>
+      2. Does it have an inseparable prefix (be/er/ver/emp/ent/ge/zer)? → no ge-, add <span class="code">-t</span> or <span class="code">-en</span><br>
+      3. Is it separable (auf/ein/an/aus/um/zu)? → ge- goes in the MIDDLE<br>
+      4. Is it strong/irregular? → stem changes + <span class="code">ge-...-en</span><br>
+      5. Otherwise → <span class="code">ge- + stem + -t</span> ✓
+    </p>
+  </div>
+
+  <h2>sein Verbs — The MOVEMENT Trick</h2>
+  <div class="mem-card">
+    <h4>🚶 Picture a person moving or changing</h4>
+    <p>If you can picture someone <strong>physically moving from point A to B</strong>, use <strong style="color:var(--sein)">sein</strong>:<br>
+    gehen, kommen, fahren, fliegen, laufen, wandern, einsteigen, aussteigen, umsteigen.<br><br>
+    If someone's <strong>state changes</strong>, also use <strong style="color:var(--sein)">sein</strong>:<br>
+    aufstehen (asleep → awake + standing), einschlafen (awake → asleep), bleiben (staying = no change).<br><br>
+    <em>Wenn du dir jemanden vorstellen kannst, der sich von A nach B bewegt, → sein.</em>
+    </p>
+  </div>
+
+  <h2>Grouping Strategy</h2>
+  <div class="mem-card">
+    <h4>📦 Learn in thematic clusters, not by number</h4>
+    <p>
+      <strong>Daily routine:</strong> aufgestanden, eingeschlafen, gegessen, getrunken, gekocht, gearbeitet, gegangen<br>
+      <strong>Communication:</strong> gesagt, gefragt, geantwortet, gesprochen, geschrieben, gelesen, angerufen, telefoniert<br>
+      <strong>Travel:</strong> gefahren, geflogen, gelaufen, gewandert, eingestiegen, ausgestiegen, umgestiegen<br>
+      <strong>Shopping/commerce:</strong> gekauft, eingekauft, bestellt, bezahlt, verkauft, empfohlen<br>
+      <strong>Knowledge:</strong> gelernt, gelesen, informiert, studiert, kommuniziert, fotografiert
+    </p>
+  </div>
+
+  <h2>The Strong Verb Vowel Patterns</h2>
+  <div class="mem-card">
+    <h4>🔄 Common vowel changes you'll see</h4>
+    <p>
+      <span class="code">i → u</span>: trinken → <strong>getrunken</strong>, einsteigen → eingestiegen (ei→ie)<br>
+      <span class="code">e → e</span>: essen → <strong>gegessen</strong>, geben → <strong>gegeben</strong>, lesen → <strong>gelesen</strong><br>
+      <span class="code">e → o</span>: sprechen → <strong>gesprochen</strong>, nehmen → <strong>genommen</strong>, beginnen → <strong>begonnen</strong><br>
+      <span class="code">ei → ie</span>: schreiben → <strong>geschrieben</strong>, bleiben → <strong>geblieben</strong><br>
+      <span class="code">a → a</span>: fahren → <strong>gefahren</strong>, schlafen → <strong>geschlafen</strong><br>
+      <span class="code">eh → an</span>: gehen → <strong>gegangen</strong>  (irregular!)
+    </p>
+  </div>
+
+  <h2>Suggested Study Plan</h2>
+  <div class="mem-card">
+    <h4>📅 7-Day Approach</h4>
+    <p>
+      <strong>Day 1:</strong> Read the Guide tab. Learn all 5 patterns. Memorize the haben/sein rule.<br>
+      <strong>Day 2:</strong> Study the Verb List. Group them by pattern. Cover the Partizip II column and guess.<br>
+      <strong>Day 3:</strong> Read all examples on the Examples tab. Write 10 personal sentences.<br>
+      <strong>Day 4:</strong> Take the Quiz. Note which ones you got wrong.<br>
+      <strong>Day 5:</strong> Focus only on your mistakes. Re-read Memory Tips for those groups.<br>
+      <strong>Day 6:</strong> Retake the quiz. Target 90%+.<br>
+      <strong>Day 7:</strong> Write a short paragraph in German using 10 different Partizip II forms. 🎉
+    </p>
+  </div>
+</section>
+
+<script>
+const VERBS = [
+  {n:1, inf:'machen', p2:'gemacht', aux:'haben', pat:'Weak'},
+  {n:2, inf:'spielen', p2:'gespielt', aux:'haben', pat:'Weak'},
+  {n:3, inf:'tun', p2:'getan', aux:'haben', pat:'Strong'},
+  {n:4, inf:'kaufen', p2:'gekauft', aux:'haben', pat:'Weak'},
+  {n:5, inf:'essen', p2:'gegessen', aux:'haben', pat:'Strong'},
+  {n:6, inf:'trinken', p2:'getrunken', aux:'haben', pat:'Strong'},
+  {n:7, inf:'gehen', p2:'gegangen', aux:'sein', pat:'Strong'},
+  {n:8, inf:'kommen', p2:'gekommen', aux:'sein', pat:'Strong'},
+  {n:9, inf:'sehen', p2:'gesehen', aux:'haben', pat:'Strong'},
+  {n:10, inf:'sagen', p2:'gesagt', aux:'haben', pat:'Weak'},
+  {n:11, inf:'fahren', p2:'gefahren', aux:'sein', pat:'Strong'},
+  {n:12, inf:'fragen', p2:'gefragt', aux:'haben', pat:'Weak'},
+  {n:13, inf:'schlafen', p2:'geschlafen', aux:'haben', pat:'Strong'},
+  {n:14, inf:'aufstehen', p2:'aufgestanden', aux:'sein', pat:'Separable'},
+  {n:15, inf:'einschlafen', p2:'eingeschlafen', aux:'sein', pat:'Separable'},
+  {n:16, inf:'bleiben', p2:'geblieben', aux:'sein', pat:'Strong'},
+  {n:17, inf:'schreiben', p2:'geschrieben', aux:'haben', pat:'Strong'},
+  {n:18, inf:'lernen', p2:'gelernt', aux:'haben', pat:'Weak'},
+  {n:19, inf:'lesen', p2:'gelesen', aux:'haben', pat:'Strong'},
+  {n:20, inf:'hören', p2:'gehört', aux:'haben', pat:'Weak'},
+  {n:21, inf:'einladen', p2:'eingeladen', aux:'haben', pat:'Separable'},
+  {n:22, inf:'laufen', p2:'gelaufen', aux:'sein', pat:'Strong'},
+  {n:23, inf:'arbeiten', p2:'gearbeitet', aux:'haben', pat:'Weak'},
+  {n:24, inf:'antworten', p2:'geantwortet', aux:'haben', pat:'Weak'},
+  {n:25, inf:'beginnen', p2:'begonnen', aux:'haben', pat:'Insep.'},
+  {n:26, inf:'fliegen', p2:'geflogen', aux:'sein', pat:'Strong'},
+  {n:27, inf:'wandern', p2:'gewandert', aux:'sein', pat:'Weak'},
+  {n:28, inf:'kochen', p2:'gekocht', aux:'haben', pat:'Weak'},
+  {n:29, inf:'sprechen', p2:'gesprochen', aux:'haben', pat:'Strong'},
+  {n:30, inf:'nehmen', p2:'genommen', aux:'haben', pat:'Strong'},
+  {n:31, inf:'geben', p2:'gegeben', aux:'haben', pat:'Strong'},
+  {n:32, inf:'anrufen', p2:'angerufen', aux:'haben', pat:'Separable'},
+  {n:33, inf:'einkaufen', p2:'eingekauft', aux:'haben', pat:'Separable'},
+  {n:34, inf:'aufmachen', p2:'aufgemacht', aux:'haben', pat:'Separable'},
+  {n:35, inf:'zumachen', p2:'zugemacht', aux:'haben', pat:'Separable'},
+  {n:36, inf:'aufräumen', p2:'aufgeräumt', aux:'haben', pat:'Separable'},
+  {n:37, inf:'einsteigen', p2:'eingestiegen', aux:'sein', pat:'Separable'},
+  {n:38, inf:'aussteigen', p2:'ausgestiegen', aux:'sein', pat:'Separable'},
+  {n:39, inf:'umsteigen', p2:'umgestiegen', aux:'sein', pat:'Separable'},
+  {n:40, inf:'verkaufen', p2:'verkauft', aux:'haben', pat:'Insep.'},
+  {n:41, inf:'erfinden', p2:'erfunden', aux:'haben', pat:'Insep.'},
+  {n:42, inf:'empfehlen', p2:'empfohlen', aux:'haben', pat:'Insep.'},
+  {n:43, inf:'besuchen', p2:'besucht', aux:'haben', pat:'Insep.'},
+  {n:44, inf:'erhalten', p2:'erhalten', aux:'haben', pat:'Insep.'},
+  {n:45, inf:'bekommen', p2:'bekommen', aux:'haben', pat:'Insep.'},
+  {n:46, inf:'bestellen', p2:'bestellt', aux:'haben', pat:'Insep.'},
+  {n:47, inf:'bezahlen', p2:'bezahlt', aux:'haben', pat:'Insep.'},
+  {n:48, inf:'studieren', p2:'studiert', aux:'haben', pat:'-ieren'},
+  {n:49, inf:'telefonieren', p2:'telefoniert', aux:'haben', pat:'-ieren'},
+  {n:50, inf:'fotografieren', p2:'fotografiert', aux:'haben', pat:'-ieren'},
+  {n:51, inf:'informieren', p2:'informiert', aux:'haben', pat:'-ieren'},
+  {n:52, inf:'kommunizieren', p2:'kommuniziert', aux:'haben', pat:'-ieren'},
+];
+
+const EXAMPLES = {
+  'ich': [
+    {verb:'machen', de:'Ich habe die Aufgabe (die Aufgabe – the task) <aux>habe</aux> ... <pii>gemacht</pii>.', full:'Ich habe die Aufgabe (die Aufgabe – the task) gemacht.', en:'I did the task.'},
+    {verb:'fahren', de:'Ich <aux>bin</aux> mit dem Zug (der Zug – the train) nach München (München – Munich) <pii>gefahren</pii>.', full:'Ich bin mit dem Zug nach München gefahren.', en:'I travelled to Munich by train.'},
+    {verb:'essen', de:'Ich <aux>habe</aux> einen leckeren (lecker – tasty) Kuchen (der Kuchen – the cake) <pii>gegessen</pii>.', full:'Ich habe einen leckeren Kuchen gegessen.', en:'I ate a tasty cake.'},
+    {verb:'aufstehen', de:'Ich <aux>bin</aux> heute Morgen (heute Morgen – this morning) früh (früh – early) <pii>aufgestanden</pii>.', full:'Ich bin heute Morgen früh aufgestanden.', en:'I got up early this morning.'},
+    {verb:'lernen', de:'Ich <aux>habe</aux> viele (viele – many) neue (neu – new) Wörter (das Wort – the word) <pii>gelernt</pii>.', full:'Ich habe viele neue Wörter gelernt.', en:'I learned many new words.'},
+  ],
+  'du': [
+    {verb:'trinken', de:'Du <aux>hast</aux> den ganzen Kaffee (der Kaffee – the coffee) <pii>getrunken</pii>!', full:'Du hast den ganzen Kaffee getrunken!', en:'You drank all the coffee!'},
+    {verb:'schreiben', de:'Du <aux>hast</aux> einen langen (lang – long) Brief (der Brief – the letter) <pii>geschrieben</pii>.', full:'Du hast einen langen Brief geschrieben.', en:'You wrote a long letter.'},
+    {verb:'einschlafen', de:'Du <aux>bist</aux> beim Film (der Film – the film) <pii>eingeschlafen</pii>.', full:'Du bist beim Film eingeschlafen.', en:'You fell asleep during the film.'},
+    {verb:'anrufen', de:'Du <aux>hast</aux> mich gestern (gestern – yesterday) nicht <pii>angerufen</pii>.', full:'Du hast mich gestern nicht angerufen.', en:'You didn\'t call me yesterday.'},
+    {verb:'studieren', de:'Du <aux>hast</aux> Informatik (die Informatik – computer science) in Saarbrücken <pii>studiert</pii>.', full:'Du hast Informatik in Saarbrücken studiert.', en:'You studied computer science in Saarbrücken.'},
+  ],
+  'sie/er': [
+    {verb:'gehen', de:'Sie <aux>ist</aux> in die Bäckerei (die Bäckerei – the bakery) <pii>gegangen</pii>.', full:'Sie ist in die Bäckerei gegangen.', en:'She went to the bakery.'},
+    {verb:'kochen', de:'Er <aux>hat</aux> ein leckeres (lecker – tasty) Abendessen (das Abendessen – the dinner) <pii>gekocht</pii>.', full:'Er hat ein leckeres Abendessen gekocht.', en:'He cooked a tasty dinner.'},
+    {verb:'fliegen', de:'Sie <aux>ist</aux> nach Berlin <pii>geflogen</pii>.', full:'Sie ist nach Berlin geflogen.', en:'She flew to Berlin.'},
+    {verb:'empfehlen', de:'Er <aux>hat</aux> ein gutes (gut – good) Restaurant (das Restaurant – the restaurant) <pii>empfohlen</pii>.', full:'Er hat ein gutes Restaurant empfohlen.', en:'He recommended a good restaurant.'},
+    {verb:'besuchen', de:'Sie <aux>hat</aux> ihre alte (alt – old) Schule (die Schule – the school) <pii>besucht</pii>.', full:'Sie hat ihre alte Schule besucht.', en:'She visited her old school.'},
+  ],
+  'SIE (formal)': [
+    {verb:'bestellen', de:'Sie <aux>haben</aux> das falsche (falsch – wrong) Paket (das Paket – the package) <pii>bestellt</pii>.', full:'Sie haben das falsche Paket bestellt.', en:'You (formal) ordered the wrong package.'},
+    {verb:'sprechen', de:'Sie <aux>haben</aux> sehr deutlich (deutlich – clearly) <pii>gesprochen</pii>.', full:'Sie haben sehr deutlich gesprochen.', en:'You spoke very clearly.'},
+    {verb:'kommen', de:'Sie <aux>sind</aux> pünktlich (pünktlich – on time) <pii>gekommen</pii>.', full:'Sie sind pünktlich gekommen.', en:'You arrived on time.'},
+    {verb:'bezahlen', de:'Sie <aux>haben</aux> die Rechnung (die Rechnung – the bill) schon <pii>bezahlt</pii>.', full:'Sie haben die Rechnung schon bezahlt.', en:'You have already paid the bill.'},
+    {verb:'informieren', de:'Sie <aux>haben</aux> uns über die neuen (neu – new) Regeln (die Regel – the rule) <pii>informiert</pii>.', full:'Sie haben uns über die neuen Regeln informiert.', en:'You informed us about the new rules.'},
+  ],
+  'wir': [
+    {verb:'wandern', de:'Wir <aux>sind</aux> durch den schönen (schön – beautiful) Wald (der Wald – the forest) <pii>gewandert</pii>.', full:'Wir sind durch den schönen Wald gewandert.', en:'We hiked through the beautiful forest.'},
+    {verb:'einkaufen', de:'Wir <aux>haben</aux> frisches (frisch – fresh) Gemüse (das Gemüse – the vegetables) <pii>eingekauft</pii>.', full:'Wir haben frisches Gemüse eingekauft.', en:'We bought fresh vegetables.'},
+    {verb:'sehen', de:'Wir <aux>haben</aux> einen interessanten (interessant – interesting) Film <pii>gesehen</pii>.', full:'Wir haben einen interessanten Film gesehen.', en:'We watched an interesting film.'},
+    {verb:'einsteigen', de:'Wir <aux>sind</aux> in den falschen (falsch – wrong) Zug (der Zug – the train) <pii>eingestiegen</pii>.', full:'Wir sind in den falschen Zug eingestiegen.', en:'We got on the wrong train.'},
+    {verb:'kommunizieren', de:'Wir <aux>haben</aux> auf Deutsch <pii>kommuniziert</pii>.', full:'Wir haben auf Deutsch kommuniziert.', en:'We communicated in German.'},
+  ],
+  'ihr': [
+    {verb:'nehmen', de:'Ihr <aux>habt</aux> das letzte (letzt – last) Stück (das Stück – the piece) Kuchen (der Kuchen – the cake) <pii>genommen</pii>!', full:'Ihr habt das letzte Stück Kuchen genommen!', en:'You all took the last piece of cake!'},
+    {verb:'laufen', de:'Ihr <aux>seid</aux> sehr schnell (schnell – fast) <pii>gelaufen</pii>.', full:'Ihr seid sehr schnell gelaufen.', en:'You all ran very fast.'},
+    {verb:'aufräumen', de:'Ihr <aux>habt</aux> das ganze (ganz – whole) Zimmer (das Zimmer – the room) <pii>aufgeräumt</pii>.', full:'Ihr habt das ganze Zimmer aufgeräumt.', en:'You all tidied up the whole room.'},
+    {verb:'lesen', de:'Ihr <aux>habt</aux> das schwierige (schwierig – difficult) Buch (das Buch – the book) <pii>gelesen</pii>.', full:'Ihr habt das schwierige Buch gelesen.', en:'You all read the difficult book.'},
+    {verb:'umsteigen', de:'Ihr <aux>seid</aux> in Frankfurt <pii>umgestiegen</pii>.', full:'Ihr seid in Frankfurt umgestiegen.', en:'You all changed trains in Frankfurt.'},
+  ],
+};
+
+// ---- BUILD VERB TABLE ----
+function buildVerbTable() {
+  const tb = document.getElementById('verbTableBody');
+  VERBS.forEach(v => {
+    const tr = document.createElement('tr');
+    tr.dataset.inf = v.inf.toLowerCase();
+    tr.dataset.p2 = v.p2.toLowerCase();
+    tr.dataset.aux = v.aux;
+    tr.innerHTML = `
+      <td class="num">${v.n}</td>
+      <td class="infinitive">${v.inf}</td>
+      <td class="partizip">${v.p2}</td>
+      <td class="${'aux-'+v.aux}">${v.aux}</td>
+      <td style="font-size:0.78rem;color:var(--muted)">${v.pat}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+let activeFilter = null;
+function toggleFilter(f) {
+  if(activeFilter === f) {
+    activeFilter = null;
+    document.getElementById('filterHaben').classList.remove('on');
+    document.getElementById('filterSein').classList.remove('on');
+  } else {
+    activeFilter = f;
+    document.getElementById('filterHaben').classList.toggle('on', f==='haben');
+    document.getElementById('filterSein').classList.toggle('on', f==='sein');
+  }
+  filterVerbs();
+}
+
+function filterVerbs() {
+  const q = document.getElementById('verbSearch').value.toLowerCase();
+  document.querySelectorAll('#verbTableBody tr').forEach(tr => {
+    const matchQ = !q || tr.dataset.inf.includes(q) || tr.dataset.p2.includes(q);
+    const matchF = !activeFilter || tr.dataset.aux === activeFilter;
+    tr.style.display = (matchQ && matchF) ? '' : 'none';
+  });
+}
+
+// ---- BUILD EXAMPLES ----
+function buildExamples() {
+  const tabs = document.getElementById('pronounTabs');
+  const groups = document.getElementById('exGroups');
+  Object.keys(EXAMPLES).forEach((pron, i) => {
+    const tab = document.createElement('button');
+    tab.className = 'ptab' + (i===0?' active':'');
+    tab.textContent = pron;
+    tab.onclick = () => {
+      document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.ex-group').forEach(g=>g.classList.remove('active'));
+      document.getElementById('exg-'+i).classList.add('active');
+    };
+    tabs.appendChild(tab);
+
+    const div = document.createElement('div');
+    div.className = 'ex-group' + (i===0?' active':'');
+    div.id = 'exg-'+i;
+    EXAMPLES[pron].forEach(ex => {
+      let sent = ex.de
+        .replace(/<pii>(.*?)<\/pii>/g, '<span class="pii">$1</span>')
+        .replace(/<aux>(.*?)<\/aux>/g, '<span class="aux">$1</span>');
+      div.innerHTML += `
+        <div class="ex-card">
+          <div class="verb-tag">${ex.verb}</div>
+          <div class="ex-sentence">${sent}</div>
+          <div class="ex-translation">→ ${ex.en}</div>
+        </div>`;
+    });
+    groups.appendChild(div);
+  });
+}
+
+// ---- QUIZ ----
+let quizVerbs = [], quizIdx = 0, correct = 0, wrong = 0;
+
+function initQuiz() {
+  quizVerbs = [...VERBS].sort(()=>Math.random()-0.5);
+  quizIdx = 0; correct = 0; wrong = 0;
+  renderQuizCard();
+}
+
+function renderQuizCard() {
+  if(quizIdx >= quizVerbs.length) { showResults(); return; }
+  const v = quizVerbs[quizIdx];
+  const total = quizVerbs.length;
+  document.getElementById('quizProgress').textContent = `Question ${quizIdx+1} of ${total}`;
+  document.getElementById('quizBar').style.width = (quizIdx/total*100)+'%';
+  document.getElementById('scoreDisplay').innerHTML = `<span style="color:var(--green)">✓ ${correct}</span> &nbsp; <span style="color:var(--red)">✗ ${wrong}</span>`;
+
+  const isHaben = v.aux === 'haben';
+  document.getElementById('quizArea').innerHTML = `
+    <div class="quiz-card">
+      <div class="quiz-question">What is the Partizip II of…</div>
+      <div class="quiz-verb">${v.inf}</div>
+      <div class="quiz-hint">Helper verb: <strong style="color:var(--${v.aux})">${v.aux}</strong></div>
+      <input class="quiz-input" id="quizInput" placeholder="Partizip II…" autocomplete="off" onkeydown="if(event.key==='Enter')checkAnswer()">
+      <div class="quiz-buttons">
+        <button class="btn btn-primary" onclick="checkAnswer()">Check</button>
+        <button class="btn btn-secondary" onclick="skipCard()">Skip →</button>
+      </div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+    </div>`;
+  document.getElementById('quizInput').focus();
+}
+
+function checkAnswer() {
+  const input = document.getElementById('quizInput');
+  const fb = document.getElementById('quizFeedback');
+  const v = quizVerbs[quizIdx];
+  const ans = input.value.trim().toLowerCase();
+  if(!ans) return;
+  const isCorrect = ans === v.p2.toLowerCase();
+  input.classList.add(isCorrect ? 'correct' : 'wrong');
+  fb.style.display = 'block';
+  if(isCorrect) {
+    correct++;
+    fb.className = 'quiz-feedback correct';
+    fb.textContent = '✓ Richtig! Correct!';
+    setTimeout(nextCard, 1000);
+  } else {
+    wrong++;
+    fb.className = 'quiz-feedback wrong';
+    fb.innerHTML = `✗ The answer is: <strong>${v.p2}</strong>`;
+    input.disabled = true;
+    document.querySelector('.quiz-buttons .btn-primary').textContent = 'Next →';
+    document.querySelector('.quiz-buttons .btn-primary').onclick = nextCard;
+  }
+  document.getElementById('scoreDisplay').innerHTML = `<span style="color:var(--green)">✓ ${correct}</span> &nbsp; <span style="color:var(--red)">✗ ${wrong}</span>`;
+}
+
+function skipCard() { quizIdx++; renderQuizCard(); }
+function nextCard() { quizIdx++; renderQuizCard(); }
+
+function showResults() {
+  const pct = Math.round(correct/(correct+wrong)*100);
+  let emoji = pct >= 90 ? '🏆' : pct >= 70 ? '👍' : '📚';
+  document.getElementById('quizBar').style.width = '100%';
+  document.getElementById('quizArea').innerHTML = `
+    <div class="quiz-card results-box">
+      <div style="font-size:3rem;margin-bottom:0.5rem">${emoji}</div>
+      <div class="results-score">${pct}%</div>
+      <div class="results-label" style="margin-bottom:0.3rem">${correct} correct, ${wrong} wrong out of ${correct+wrong}</div>
+      ${pct>=90 ? '<p style="color:var(--green)">Ausgezeichnet! Excellent! Ready for your TELC exam 🎉</p>' : pct>=70 ? '<p style="color:var(--accent)">Gut gemacht! Review your mistakes and try again.</p>' : '<p style="color:var(--muted)">Keep studying – you\'re making progress! Nicht aufgeben!</p>'}
+      <div style="margin-top:1.5rem">
+        <button class="btn btn-primary" onclick="initQuiz()">Restart Quiz</button>
+      </div>
+    </div>`;
+}
+
+// ---- TABS ----
+function showTab(id) {
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  if(id==='quiz' && quizVerbs.length===0) initQuiz();
+}
+
+// ---- INIT ----
+buildVerbTable();
+buildExamples();
+</script>
+</body>
+</html>
